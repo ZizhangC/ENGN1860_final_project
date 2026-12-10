@@ -1,0 +1,18 @@
+name: engn1860_pinn
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pytorch=2.5
+  - pytorch-cuda=12.1      # drop for a CPU-only install
+  - numpy
+  - scipy
+  - matplotlib
+  - pyyaml
+  - pillow
+  - lxml
+  - pip
+  - pip:
+    - python-pptx          # only for scripts/make_slides.py and preview_slides.py

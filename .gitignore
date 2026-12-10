@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+checkpoints/
+logs/
+tmp/
+slides/preview/
+slides/assets/
+*.pt
+*.pth
+*.log
+slurm-*.out
+.ipynb_checkpoints/
+.DS_Store

@@ -1,0 +1,50 @@
+# Forward PINN, pipe entrance flow (PDE + BC loss only, no interior data)
+name: pinn_pipe
+case: pipe
+data_file: data/engn1860_comsol/pipe_entrance_Re200.txt   # evaluation only
+seed: 0
+
+physics:
+  Re: 200                  # D = U = rho = 1, nu = 1/Re
+
+domain:
+  r_max: 0.5
+  z_max: 30.0
+
+model:                     # architectures/mlp.py; input (r^2, z) scaled to [-1, 1], output (u/r, w, p)
+  hidden: [64, 64, 64, 64, 64, 64]
+  activation: tanh
+  formulation: primitive   # primitive | psi | psi_hard (see PipeCase docstring)
+
+sampling:
+  n_pde: 20000
+  inlet_frac: 0.5          # half the z samples ~ exp(-z / inlet_scale), half uniform
+  inlet_scale: 3.0
+  wall_frac: 0.3           # 30% of r samples ~ R - exp(wall_scale), rest uniform
+  wall_scale: 0.05
+  n_bc: 1000               # per boundary (inlet, wall, outlet); axis is built into the network
+  n_val_pde: 10000         # fixed validation set (separate seed) for checkpoint selection
+  n_val_bc: 1000
+  resample_every: 1000     # Adam steps between collocation resamples (0 = fixed)
+
+loss_weights:
+  pde: 1.0
+  bc: 10.0
+
+training:
+  adam_steps: 30000
+  lr: 1.0e-3
+  lr_final: 1.0e-5         # cosine decay
+  lbfgs_iters: 5000
+  lbfgs_chunk: 50
+  eval_every: 500
+
+eval:
+  exclude_outlet_z: 28.5   # "core" metrics drop the COMSOL outlet artifact
+  profile_z: 20.0
+  profile_dz: 0.05
+  gradient_window: [20.0, 25.0]
+  developed_z: 25.0        # entrance length = first z with w_centerline >= 0.99 w(developed_z)
+
+plot:                      # horizontal = z, vertical = r
+  zoom: {h: [0.0, 5.0], v: [0.0, 0.5]}

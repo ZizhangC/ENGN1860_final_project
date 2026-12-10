@@ -1,0 +1,126 @@
+{
+  "name": "pinn_pipe150_Re800",
+  "case": "pipe",
+  "seed": 0,
+  "n_params": 21122,
+  "device": "NVIDIA L40S",
+  "train_time_s": 1145.1,
+  "best_val_step": 28000,
+  "best_val_loss": 0.002676613046787679,
+  "last_step": 35000,
+  "best": {
+    "rel_l2_u_all": 0.26696741289866566,
+    "rel_l2_w_all": 0.04362399801390459,
+    "rel_l2_p_all": 0.9898011892488331,
+    "rel_l2_u_core": 0.2656828629055595,
+    "rel_l2_w_core": 0.04390757502999135,
+    "rel_l2_p_core": 0.9898009225836372,
+    "dpdz_pinn": 1.0540521245012084e-06,
+    "dpdz_ref": -0.03985832481839931,
+    "dpdz_exact": -0.04,
+    "w_centerline_dev_pinn": 1.9408968687057495,
+    "w_centerline_dev_ref": 1.9926962405305753,
+    "entrance_length_pinn": 122.4,
+    "entrance_length_ref": 44.81421831803203,
+    "flow_rate_ratio_min_pinn": 0.9998333223521709,
+    "flow_rate_ratio_max_pinn": 0.999978536555171,
+    "flow_rate_ratio_outlet_pinn": 0.9999782332897186,
+    "val_div_rms": 1.2539194926830532e-07,
+    "val_pde": 0.0014278895687311888,
+    "val_bc": 0.0012487234780564904,
+    "rel_mse": {
+      "u": 0.07127159954980664,
+      "w": 0.0019030532027171517,
+      "p": 0.9797063942384043
+    }
+  },
+  "last": {
+    "rel_l2_u_all": 0.17232236639797624,
+    "rel_l2_w_all": 0.03840045818543584,
+    "rel_l2_p_all": 0.9844537776531812,
+    "rel_l2_u_core": 0.17025515356263374,
+    "rel_l2_w_core": 0.03861722553792217,
+    "rel_l2_p_core": 0.9844533915618564,
+    "dpdz_pinn": -2.327523771490195e-07,
+    "dpdz_ref": -0.03985832481839931,
+    "dpdz_exact": -0.04,
+    "w_centerline_dev_pinn": 1.9343880414962769,
+    "w_centerline_dev_ref": 1.9926962405305753,
+    "entrance_length_pinn": 111.5,
+    "entrance_length_ref": 44.81421831803203,
+    "flow_rate_ratio_min_pinn": 0.9998079517990349,
+    "flow_rate_ratio_max_pinn": 0.9999784645617009,
+    "flow_rate_ratio_outlet_pinn": 0.9999781757146121
+  },
+  "config": {
+    "name": "pinn_pipe150_Re800",
+    "case": "pipe",
+    "data_file": "data/engn1860_comsol/pipe_Re_sweep_150D/pipe_entrance_150D_Re800.txt",
+    "seed": 0,
+    "physics": {
+      "Re": 800
+    },
+    "domain": {
+      "r_max": 0.5,
+      "z_max": 150.0
+    },
+    "model": {
+      "hidden": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ],
+      "activation": "tanh",
+      "formulation": "psi_hard"
+    },
+    "sampling": {
+      "n_pde": 20000,
+      "inlet_frac": 0.5,
+      "inlet_scale": 12,
+      "wall_frac": 0.3,
+      "wall_scale": 0.05,
+      "inlet_r_max": 0.98,
+      "n_bc": 1000,
+      "n_val_pde": 10000,
+      "n_val_bc": 1000,
+      "resample_every": 1000
+    },
+    "loss_weights": {
+      "pde": 1.0,
+      "bc": 1.0
+    },
+    "training": {
+      "adam_steps": 30000,
+      "lr": 0.001,
+      "lr_final": 1e-05,
+      "lbfgs_iters": 5000,
+      "lbfgs_chunk": 50,
+      "eval_every": 500
+    },
+    "eval": {
+      "exclude_outlet_z": 142.5,
+      "profile_z": 135.0,
+      "profile_dz": 0.05,
+      "gradient_window": [
+        90.0,
+        135.0
+      ],
+      "developed_z": 139.5
+    },
+    "plot": {
+      "zoom": {
+        "h": [
+          0.0,
+          20
+        ],
+        "v": [
+          0.0,
+          0.5
+        ]
+      }
+    }
+  }
+}

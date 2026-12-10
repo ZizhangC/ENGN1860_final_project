@@ -1,0 +1,117 @@
+{
+  "name": "pinn_cylinder",
+  "case": "cylinder",
+  "seed": 0,
+  "n_params": 21187,
+  "device": "NVIDIA L40S",
+  "train_time_s": 547.3,
+  "best_val_step": 35000,
+  "best_val_loss": 5.386770004633945e-05,
+  "last_step": 35000,
+  "best": {
+    "rel_l2_u_all": 0.0012938208714311037,
+    "rel_l2_v_all": 0.004337947528275107,
+    "rel_l2_p_all": 0.0028391535652111752,
+    "Cd_pinn": 3.6148113023323156,
+    "Cl_pinn": -0.002989958566478831,
+    "Cd_pressure_pinn": 2.2877299064347927,
+    "Cl_pressure_pinn": -0.0021170848444577906,
+    "Cd_pressure_ref": 2.290278809221278,
+    "Cl_pressure_ref": -0.0025754216963953477,
+    "Cd_ref_partner_abs": 3.5875,
+    "L_recirc_over_D_pinn": 1.105,
+    "L_recirc_over_D_ref": 1.0834346888191126,
+    "val_div_rms": 0.004226970486342907,
+    "rel_mse": {
+      "u": 1.6739724473507406e-06,
+      "v": 1.881778875806811e-05,
+      "p": 8.060792966851327e-06
+    }
+  },
+  "last": {
+    "rel_l2_u_all": 0.0012938208714311037,
+    "rel_l2_v_all": 0.004337947528275107,
+    "rel_l2_p_all": 0.0028391535652111752,
+    "Cd_pinn": 3.6148113023323156,
+    "Cl_pinn": -0.002989958566478831,
+    "Cd_pressure_pinn": 2.2877299064347927,
+    "Cl_pressure_pinn": -0.0021170848444577906,
+    "Cd_pressure_ref": 2.290278809221278,
+    "Cl_pressure_ref": -0.0025754216963953477,
+    "Cd_ref_partner_abs": 3.5875,
+    "L_recirc_over_D_pinn": 1.105,
+    "L_recirc_over_D_ref": 1.0834346888191126
+  },
+  "config": {
+    "name": "pinn_cylinder",
+    "case": "cylinder",
+    "data_file": "data/engn1860_comsol/Data_cylinder_Re20.txt",
+    "seed": 0,
+    "physics": {
+      "Re": 20,
+      "U": 1.0,
+      "D": 0.2
+    },
+    "domain": {
+      "x": [
+        -0.3,
+        2.7
+      ],
+      "y": [
+        -1.2,
+        0.8
+      ]
+    },
+    "model": {
+      "hidden": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ],
+      "activation": "tanh"
+    },
+    "sampling": {
+      "n_pde": 20000,
+      "near_frac": 0.3,
+      "near_scale": 0.1,
+      "near_max": 0.6,
+      "n_bc": 1000,
+      "n_cylinder": 1000,
+      "n_val_pde": 10000,
+      "n_val_bc": 1000,
+      "resample_every": 1000
+    },
+    "loss_weights": {
+      "pde": 1.0,
+      "bc": 10.0
+    },
+    "training": {
+      "adam_steps": 30000,
+      "lr": 0.001,
+      "lr_final": 1e-05,
+      "lbfgs_iters": 5000,
+      "lbfgs_chunk": 50,
+      "eval_every": 500
+    },
+    "eval": {
+      "n_surface": 720,
+      "wake_dy": 0.006,
+      "Cd_ref_partner_abs": 3.5875
+    },
+    "plot": {
+      "zoom": {
+        "h": [
+          -0.3,
+          0.9
+        ],
+        "v": [
+          -0.45,
+          0.45
+        ]
+      }
+    }
+  }
+}

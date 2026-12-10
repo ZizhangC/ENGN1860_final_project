@@ -1,0 +1,123 @@
+{
+  "name": "pinn_pipe_psi_hard",
+  "case": "pipe",
+  "seed": 0,
+  "n_params": 21122,
+  "device": "NVIDIA L40S",
+  "train_time_s": 1230.0,
+  "best_val_step": 30000,
+  "best_val_loss": 0.09559569228440523,
+  "last_step": 35000,
+  "best": {
+    "rel_l2_u_all": 0.1702062565943126,
+    "rel_l2_w_all": 0.01867342545440275,
+    "rel_l2_p_all": 0.8404169942739101,
+    "rel_l2_u_core": 0.13322515334412083,
+    "rel_l2_w_core": 0.0184160423993311,
+    "rel_l2_p_core": 0.840410484414631,
+    "dpdz_pinn": -0.004431138812868546,
+    "dpdz_ref": -0.1594979388809002,
+    "dpdz_exact": -0.16,
+    "w_centerline_dev_pinn": 1.988917350769043,
+    "w_centerline_dev_ref": 1.99245838900066,
+    "entrance_length_pinn": 19.93,
+    "entrance_length_ref": 11.408385958625194,
+    "flow_rate_ratio_min_pinn": 0.9997757705688475,
+    "flow_rate_ratio_max_pinn": 0.9999780506134033,
+    "flow_rate_ratio_outlet_pinn": 0.9999779788523914,
+    "val_div_rms": 2.351635970399002e-07,
+    "rel_mse": {
+      "u": 0.028970169783848983,
+      "w": 0.0003486968182011365,
+      "p": 0.7063007242643935
+    }
+  },
+  "last": {
+    "rel_l2_u_all": 0.1426389469201926,
+    "rel_l2_w_all": 0.019047102267156592,
+    "rel_l2_p_all": 0.5559066892087761,
+    "rel_l2_u_core": 0.09537437874461337,
+    "rel_l2_w_core": 0.01862857616284411,
+    "rel_l2_p_core": 0.5558832977093572,
+    "dpdz_pinn": -0.022898992232731806,
+    "dpdz_ref": -0.1594979388809002,
+    "dpdz_exact": -0.16,
+    "w_centerline_dev_pinn": 1.899179220199585,
+    "w_centerline_dev_ref": 1.99245838900066,
+    "entrance_length_pinn": 6.62,
+    "entrance_length_ref": 11.408385958625194,
+    "flow_rate_ratio_min_pinn": 0.9997568488836289,
+    "flow_rate_ratio_max_pinn": 0.9999775014400483,
+    "flow_rate_ratio_outlet_pinn": 0.9999773714154959
+  },
+  "config": {
+    "name": "pinn_pipe_psi_hard",
+    "case": "pipe",
+    "data_file": "data/engn1860_comsol/pipe_entrance_Re200.txt",
+    "seed": 0,
+    "physics": {
+      "Re": 200
+    },
+    "domain": {
+      "r_max": 0.5,
+      "z_max": 30.0
+    },
+    "model": {
+      "hidden": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ],
+      "activation": "tanh",
+      "formulation": "psi_hard"
+    },
+    "sampling": {
+      "n_pde": 20000,
+      "inlet_frac": 0.5,
+      "inlet_scale": 3.0,
+      "wall_frac": 0.3,
+      "wall_scale": 0.05,
+      "n_bc": 1000,
+      "n_val_pde": 10000,
+      "n_val_bc": 1000,
+      "resample_every": 1000
+    },
+    "loss_weights": {
+      "pde": 1.0,
+      "bc": 10.0
+    },
+    "training": {
+      "adam_steps": 30000,
+      "lr": 0.001,
+      "lr_final": 1e-05,
+      "lbfgs_iters": 5000,
+      "lbfgs_chunk": 50,
+      "eval_every": 500
+    },
+    "eval": {
+      "exclude_outlet_z": 28.5,
+      "profile_z": 20.0,
+      "profile_dz": 0.05,
+      "gradient_window": [
+        20.0,
+        25.0
+      ],
+      "developed_z": 25.0
+    },
+    "plot": {
+      "zoom": {
+        "h": [
+          0.0,
+          5.0
+        ],
+        "v": [
+          0.0,
+          0.5
+        ]
+      }
+    }
+  }
+}
