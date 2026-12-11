@@ -3,7 +3,7 @@
 ## Status
 
 `running` — the cylinder works (round 1). The pipe at Re = 200, 30 D works after rounds 2–3 (streamfunction with exact wall + flow rate, $\lambda_\text{BC}=1$: $w$ 0.67 %, $p$ 0.37 %).
-The 150 D Re sweep works after round 5 (pressure/momentum scaling): $w$ 1.6–1.9 %, $p$ 0.4–1.2 % at Re = 200–1600; the radial $u$ near the inlet corner is the open item.
+The 150 D Re sweep works after round 5 (pressure/momentum scaling): $w$ 1.6–1.9 %, $p$ 0.4–1.2 % at Re = 200–1600; the radial $u$ near the inlet corner is the open item (round 6: more collocation there does not help; the hard-wall ansatz is the likely limit).
 Presentation deck: [slides/ENGN1860_final_slides.pptx](slides/ENGN1860_final_slides.pptx) (built by `scripts/make_slides.py`).
 Repository overview: [README.md](README.md).
 
@@ -219,7 +219,7 @@ Errors are relative $L^2$ over $z\le142.5$; the round-4 (unscaled) numbers are r
 - Entrance lengths have the right trend with Re but scatter at high Re, where the profile develops
   over most of the pipe and the 99 % criterion is sensitive to small errors.
 
-### Round 6 — Re sweep with extra collocation at the inlet corner (submitted 2026-12-10, pending)
+### Round 6 — Re sweep with extra collocation at the inlet corner (done 2026-12-10): no gain
 
 Diagnosis of the round-5 radial-velocity error (`scripts/diag_u_error.py`,
 `results/pipe_u_diagnosis/summary.json`, Re = 200): $u$ is tiny (RMS 0.0078 vs 1.28 for $w$),
@@ -230,7 +230,32 @@ error (RMS 0.005) is smaller than the $w$ error (0.023). Downstream of 2 D the $
 `pinn_pipe150_corner_Re{200,…,1600}` = round 5 + `sampling.corner_frac: 0.25`,
 `corner_scale: 0.5`: a quarter of the collocation (and wall) points are drawn with
 $z \sim e^{-z/0.5}$, on top of the existing inlet bias; $n_\text{PDE}$ stays 20,000.
-Comparison: `plots/pipe150_corner_Re_sweep/`; u diagnosis rerun for Re = 200 and 1600.
+Comparison: [plots/pipe150_corner_Re_sweep/pipe150_corner_Re_sweep.png](plots/pipe150_corner_Re_sweep/pipe150_corner_Re_sweep.png);
+jobs 10414873–10414877, ~22 min each on one L40S. Relative $L^2$ error over $z\le142.5$, round 5 → round 6:
+
+| Re | $u$ | $w$ | $p$ | $L_e$ round 6 / COMSOL |
+|---|---|---|---|---|
+| 200 | 66 % → 67 % | 1.8 % → 2.0 % | 0.60 % → 0.74 % | 11.8 / 11.4 |
+| 400 | 57 % → 61 % | 1.6 % → 1.8 % | 0.52 % → 0.39 % | 28.2 / 22.6 |
+| 800 | 58 % → 66 % | 1.8 % → 2.4 % | 1.17 % → 0.47 % | 56.7 / 44.8 |
+| 1200 | 57 % → 67 % | 1.9 % → 2.6 % | 0.82 % → 1.55 % | 73.2 / 66.8 |
+| 1600 | 54 % → 64 % | 1.6 % → 2.6 % | 0.41 % → 0.89 % | 86.2 / 86.6 |
+
+- **Sampling density is not the bottleneck.** With 5,000 extra points in the first ~1.5 D the $u$
+  error is unchanged or slightly worse, $w$ is slightly worse, $p$ moves both ways (single seed).
+  The worst node is the same one ($r=0.44$, $z=0.1$): COMSOL $u=-0.168$, PINN $-0.028$ (round 5)
+  vs $-0.019$ (round 6).
+- **Likely cause: the hard-wall form itself.** The correction term in
+  $\psi = \psi_\text{Pois} + r^2(R^2-r^2)^2\,\eta$ carries the factor $(R-r)^2(R+r)^2$, which is
+  $\approx 3\times10^{-3}$ at the worst node ($R-r=0.06$). Near the inlet the boundary layer is
+  thinner than that ($\delta\sim\sqrt{\nu z}\approx 0.02$ at $z=0.1$), so the physical $u$ there is
+  large while the ansatz suppresses the correction over a layer several $\delta$ thick; $\eta$ would
+  have to reach $O(50)$ to compensate. The constraint that fixes the flow rate therefore
+  over-damps the entrance-region radial velocity. A wall factor that decays over a shorter
+  distance (e.g. $(1-e^{-(R^2-s)/\ell^2})^2$ with small $\ell$, or a stretched wall coordinate as
+  an extra input) would keep the exactness and free the near-wall correction — not run.
+- **Decision:** round 5 (`pinn_pipe150_scaled_Re*`) stays the reported sweep; round 6 is kept as
+  a negative result.
 
 ## Qualitative predictions
 
