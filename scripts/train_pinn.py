@@ -76,10 +76,14 @@ class PipeCase:
     psi         net -> (phi, p); Stokes streamfunction psi = s phi, so
                 u = -psi_z / r = -r phi_z  (g = -phi_z),  w = psi_r / r = 2 (phi + s phi_s).
                 Continuity (R_c = 0) holds identically.
-    psi_hard    as psi, with phi = 1 - s / (2R^2) + (R^2 - s)^2 eta, net -> (eta, p).
-                The first part is Poiseuille (psi = s - s^2 / (2R^2)); the second vanishes
-                with its s-derivative at the wall. So psi(R, z) = R^2 / 2 (flow rate
+    psi_hard    as psi, with phi = 1 - s / (2R^2) + F(s) eta, net -> (eta, p).
+                The first part is Poiseuille (psi = s - s^2 / (2R^2)); the wall factor F
+                vanishes with its s-derivative at the wall. So psi(R, z) = R^2 / 2 (flow rate
                 pi R^2 U at every z), u = w = 0 on the wall, all exactly.
+                F(s) = (R^2 - s)^2 by default: it damps the correction over a thick layer
+                ((R - r)^2 ~ 1e-3 at R - r = 0.03). With `model.wall_decay: delta` (in r
+                units) F(s) = (1 - exp(-(R^2 - s) / (2 R delta)))^2 instead, which has the
+                same two zeros at the wall but is O(1) one delta away from it.
 
     `model.scale: true` puts pressure and momentum on the scale of developed pipe flow:
     p = (32 L / Re) p_hat (the developed pressure drop over the pipe), and R_r, R_z are
@@ -97,6 +101,7 @@ class PipeCase:
         self.R = cfg['domain']['r_max']
         self.L = cfg['domain']['z_max']
         self.form = cfg['model'].get('formulation', 'primitive')
+        self.wall_decay = cfg['model'].get('wall_decay', None)   # None -> polynomial wall factor
         scale = cfg['model'].get('scale', False)
         self.p_scale = 32.0 * self.nu * self.L if scale else 1.0
         self.res_scale = 32.0 * self.nu if scale else 1.0
@@ -116,7 +121,12 @@ class PipeCase:
             out = self.net(self._scale(s, z))
             a, p = out[:, 0:1], out[:, 1:2]
             R2 = self.R**2
-            phi = a if self.form == 'psi' else 1.0 - s / (2 * R2) + (R2 - s)**2 * a
+            if self.form == 'psi':
+                phi = a
+            else:
+                F = ((R2 - s)**2 if self.wall_decay is None
+                     else (1.0 - torch.exp(-(R2 - s) / (2 * self.R * self.wall_decay)))**2)
+                phi = 1.0 - s / (2 * R2) + F * a
             phi_s, phi_z = torch.autograd.grad(phi, (s, z), torch.ones_like(phi), create_graph=True)
             return -phi_z, 2.0 * (phi + s * phi_s), self.p_scale * p
 

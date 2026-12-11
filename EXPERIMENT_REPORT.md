@@ -257,6 +257,19 @@ jobs 10414873–10414877, ~22 min each on one L40S. Relative $L^2$ error over $z
 - **Decision:** round 5 (`pinn_pipe150_scaled_Re*`) stays the reported sweep; round 6 is kept as
   a negative result.
 
+### Round 7 — short-decay wall factor (submitted 2026-12-10, pending)
+
+Test of the round-6 hypothesis. `model.wall_decay: 0.03` replaces the wall factor
+$(R^2-s)^2$ in the `psi_hard` ansatz by $\bigl(1-e^{-(R^2-s)/(2R\,\delta)}\bigr)^2$ with
+$\delta = 0.03$: the same two zeros at the wall (so $u=w=0$ and the flow rate stay exact), but
+$O(1)$ one $\delta$ away from it instead of $\sim10^{-3}$.
+
+- `pinn_pipe_psi_sharp`: 30 D, Re = 200, otherwise `pinn_pipe_psi_hard_bc1_nocorner`.
+- `pinn_pipe150_sharp_Re200`: 150 D, Re = 200, otherwise `pinn_pipe150_scaled_Re200`.
+
+Comparisons: `plots/pipe_wall_factor/`, `plots/pipe150_wall_factor/`; u diagnosis for all four runs
+in `results/pipe_u_diagnosis/`. Findings to date: [notes/FINDINGS.md](notes/FINDINGS.md).
+
 ## Qualitative predictions
 
 - cylinder: [fields_full](plots/pinn_cylinder/fields_full.png), [fields_zoom](plots/pinn_cylinder/fields_zoom.png), [diagnostics](plots/pinn_cylinder/diagnostics.png)

@@ -169,6 +169,7 @@ The pipe needed three things built into the network before it worked — a strea
 physical scaling of pressure and momentum. The failures on the way (a 96 % mass leak and a flat
 pressure) and their diagnosis are the core of the report.
 
+- Findings in one page: [notes/FINDINGS.md](notes/FINDINGS.md)
 - Full write-up, all rounds and tables: [EXPERIMENT_REPORT.md](EXPERIMENT_REPORT.md)
 - Slides (12 min): [slides/ENGN1860_final_slides.pptx](slides/ENGN1860_final_slides.pptx)
 - How a PINN gets its derivatives: [notes/autodiff_in_pinns.md](notes/autodiff_in_pinns.md)
