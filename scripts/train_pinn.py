@@ -444,12 +444,17 @@ def main():
     ap.add_argument('--smoke', action='store_true', help='tiny run to check the pipeline')
     ap.add_argument('--eval_only', action='store_true',
                     help='skip training; re-evaluate checkpoints/<name>/{best,last}.pt')
+    ap.add_argument('--run_name', default=None,
+                    help='write to results/<run_name>/ instead of results/<config name>/')
+    ap.add_argument('--snapshots', action='store_true',
+                    help='also save the prediction on the COMSOL nodes during training '
+                         '(results/<name>/snapshots.npz); does not change training')
     args = ap.parse_args()
 
     with open(args.config) as f:
         cfg = yaml.safe_load(f)
     tr, sc, lw = cfg['training'], cfg['sampling'], cfg['loss_weights']
-    name = cfg['name'] + ('_smoke' if args.smoke else '')
+    name = args.run_name or (cfg['name'] + ('_smoke' if args.smoke else ''))
     if args.smoke:
         tr = dict(tr, adam_steps=200, lbfgs_iters=100, eval_every=50)
         sc = dict(sc, n_pde=2000, n_val_pde=2000)
@@ -471,6 +476,26 @@ def main():
 
     history, best = [], {'val': float('inf'), 'step': -1}
     t0 = time.time()
+
+    # snapshot schedule (Adam steps; L-BFGS every 500 iterations)
+    SNAP_ADAM = {1, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 2500, 3000, 4000, 5000}
+    SNAP_ADAM |= set(range(6000, tr['adam_steps'] + 1, 1000))
+    snaps = {'steps': [], 'phase': [], 'pred': [], 'train_loss': [], 'train_pde': [], 'train_bc': [],
+             'val_loss': [], **{f'rel_l2_{f}': [] for f in case.fields}}
+
+    def snapshot(step, phase, train_parts, train_total):
+        pred = case.eval_nodes(ref)
+        _, vp = physics_loss(case, val_pts, lw['pde'], lw['bc'])
+        errs = case.errors(ref, pred)
+        snaps['steps'].append(step)
+        snaps['phase'].append(phase)
+        snaps['pred'].append(np.stack([pred[f] for f in case.fields]).astype(np.float32))
+        snaps['train_loss'].append(train_total)
+        snaps['train_pde'].append(train_parts['pde'])
+        snaps['train_bc'].append(train_parts['bc'])
+        snaps['val_loss'].append(lw['pde'] * vp['pde'] + lw['bc'] * vp['bc'])
+        for f in case.fields:
+            snaps[f'rel_l2_{f}'].append(errs[f'rel_l2_{f}_all'])
 
     def evaluate(step, phase, train_parts, train_total):
         _, vp = physics_loss(case, val_pts, lw['pde'], lw['bc'])
@@ -515,6 +540,8 @@ def main():
             sched.step()
             if step % tr['eval_every'] == 0 or step == 1:
                 evaluate(step, 'adam', parts, loss.item())
+            if args.snapshots and step in SNAP_ADAM:
+                snapshot(step, 'adam', parts, loss.item())
 
         # -- phase 2: L-BFGS on a fixed point set ---------------------------------
         adam_end = step
@@ -540,6 +567,8 @@ def main():
                     break
                 if done % tr['eval_every'] == 0 or done >= tr['lbfgs_iters']:
                     evaluate(adam_end + done, 'lbfgs', state['parts'], state['loss'])
+                if args.snapshots and done % 500 == 0:
+                    snapshot(adam_end + done, 'lbfgs', state['parts'], state['loss'])
 
         train_time = time.time() - t0
         torch.save(case.net.state_dict(), os.path.join(ckpt_dir, 'last.pt'))
@@ -580,6 +609,17 @@ def main():
              **{f'pinn_{f}': pred[f] for f in case.fields},
              **{k: v for k, v in ref.items() if k.startswith('mask')},
              **lines)
+    if args.snapshots and snaps['steps']:
+        preds = np.stack(snaps['pred'])                      # (S, n_fields, N)
+        np.savez(os.path.join(res_dir, 'snapshots.npz'),
+                 steps=np.array(snaps['steps']), phase=np.array(snaps['phase']),
+                 **{f'coord_{k}': v for k, v in coords.items()},
+                 **{f'ref_{f}': ref[f] for f in case.fields},
+                 **{f'pinn_{f}': preds[:, i] for i, f in enumerate(case.fields)},
+                 train_loss=np.array(snaps['train_loss']), train_pde=np.array(snaps['train_pde']),
+                 train_bc=np.array(snaps['train_bc']), val_loss=np.array(snaps['val_loss']),
+                 **{f'rel_l2_{f}': np.array(snaps[f'rel_l2_{f}']) for f in case.fields})
+        print(f'snapshots: {len(snaps["steps"])} saved to {res_dir}/snapshots.npz')
     print(json.dumps({k: metrics[k] for k in ('name', 'n_params', 'train_time_s', 'best_val_step')}))
     print(json.dumps(metrics['best'], indent=1))
 

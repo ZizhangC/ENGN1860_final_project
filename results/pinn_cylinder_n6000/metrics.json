@@ -1,0 +1,119 @@
+{
+  "name": "pinn_cylinder_n6000",
+  "case": "cylinder",
+  "seed": 0,
+  "n_params": 21187,
+  "device": "NVIDIA RTX A6000",
+  "train_time_s": 1056.2,
+  "best_val_step": 35000,
+  "best_val_loss": 8.52373873385659e-05,
+  "last_step": 35000,
+  "best": {
+    "rel_l2_u_all": 0.0013837477137165594,
+    "rel_l2_v_all": 0.0036496980934049763,
+    "rel_l2_p_all": 0.0025653558615150863,
+    "Cd_pinn": 3.6158425449252016,
+    "Cl_pinn": -0.003533524849605821,
+    "Cd_pressure_pinn": 2.287080112097249,
+    "Cl_pressure_pinn": -0.0020023671907868114,
+    "Cd_pressure_ref": 2.290278809221278,
+    "Cl_pressure_ref": -0.0025754216963954192,
+    "Cd_ref_partner_abs": 3.5875,
+    "L_recirc_over_D_pinn": 1.1115000000000002,
+    "L_recirc_over_D_ref": 1.0834346888191126,
+    "val_div_rms": 0.004598220344632864,
+    "val_pde": 8.120232087094337e-05,
+    "val_bc": 4.035066467622528e-07,
+    "rel_mse": {
+      "u": 1.9147577352158053e-06,
+      "v": 1.3320296173003919e-05,
+      "p": 6.581050696209811e-06
+    }
+  },
+  "last": {
+    "rel_l2_u_all": 0.0013837477137165594,
+    "rel_l2_v_all": 0.0036496980934049763,
+    "rel_l2_p_all": 0.0025653558615150863,
+    "Cd_pinn": 3.6158425449252016,
+    "Cl_pinn": -0.003533524849605821,
+    "Cd_pressure_pinn": 2.287080112097249,
+    "Cl_pressure_pinn": -0.0020023671907868114,
+    "Cd_pressure_ref": 2.290278809221278,
+    "Cl_pressure_ref": -0.0025754216963954192,
+    "Cd_ref_partner_abs": 3.5875,
+    "L_recirc_over_D_pinn": 1.1115000000000002,
+    "L_recirc_over_D_ref": 1.0834346888191126
+  },
+  "config": {
+    "name": "pinn_cylinder_n6000",
+    "case": "cylinder",
+    "data_file": "data/engn1860_comsol/Data_cylinder_Re20.txt",
+    "seed": 0,
+    "physics": {
+      "Re": 20,
+      "U": 1.0,
+      "D": 0.2
+    },
+    "domain": {
+      "x": [
+        -0.3,
+        2.7
+      ],
+      "y": [
+        -1.2,
+        0.8
+      ]
+    },
+    "model": {
+      "hidden": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ],
+      "activation": "tanh"
+    },
+    "sampling": {
+      "n_pde": 6000,
+      "near_frac": 0.3,
+      "near_scale": 0.1,
+      "near_max": 0.6,
+      "n_bc": 300,
+      "n_cylinder": 300,
+      "n_val_pde": 10000,
+      "n_val_bc": 1000,
+      "resample_every": 1000
+    },
+    "loss_weights": {
+      "pde": 1.0,
+      "bc": 10.0
+    },
+    "training": {
+      "adam_steps": 30000,
+      "lr": 0.001,
+      "lr_final": 1e-05,
+      "lbfgs_iters": 5000,
+      "lbfgs_chunk": 50,
+      "eval_every": 500
+    },
+    "eval": {
+      "n_surface": 720,
+      "wake_dy": 0.006,
+      "Cd_ref_partner_abs": 3.5875
+    },
+    "plot": {
+      "zoom": {
+        "h": [
+          -0.3,
+          0.9
+        ],
+        "v": [
+          -0.45,
+          0.45
+        ]
+      }
+    }
+  }
+}

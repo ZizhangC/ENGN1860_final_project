@@ -1,0 +1,49 @@
+# Cylinder point-budget ladder: as pinn_cylinder with 2000 PDE points and 100 points per boundary (same ratio, same protocol)
+name: pinn_cylinder_n2000
+case: cylinder
+data_file: data/engn1860_comsol/Data_cylinder_Re20.txt    # evaluation only
+seed: 0
+
+physics:
+  Re: 20
+  U: 1.0
+  D: 0.2                   # nu = U D / Re = 0.01, rho = 1
+
+domain:
+  x: [-0.3, 2.7]
+  y: [-1.2, 0.8]           # cylinder centred at the origin
+
+model:                     # architectures/mlp.py; input (x, y) scaled to [-1, 1], output (u, v, p)
+  hidden: [64, 64, 64, 64, 64, 64]
+  activation: tanh
+
+sampling:
+  n_pde: 2000
+  near_frac: 0.3           # 30% of PDE points in a ring around the cylinder
+  near_scale: 0.1          # ring radius = R + exp(near_scale), truncated at near_max
+  near_max: 0.6
+  n_bc: 100               # per boundary: inlet, outlet, top+bottom walls
+  n_cylinder: 100
+  n_val_pde: 10000         # fixed validation set (separate seed) for checkpoint selection
+  n_val_bc: 1000
+  resample_every: 1000
+
+loss_weights:
+  pde: 1.0
+  bc: 10.0
+
+training:
+  adam_steps: 30000
+  lr: 1.0e-3
+  lr_final: 1.0e-5
+  lbfgs_iters: 5000
+  lbfgs_chunk: 50
+  eval_every: 500
+
+eval:
+  n_surface: 720           # points on the cylinder for Cd / Cl
+  wake_dy: 0.006           # COMSOL nodes with |y| < wake_dy form the wake centreline
+  Cd_ref_partner_abs: 3.5875   # partner's COMSOL Cd, sign corrected (pressure + viscous)
+
+plot:                      # horizontal = x, vertical = y
+  zoom: {h: [-0.3, 0.9], v: [-0.45, 0.45]}

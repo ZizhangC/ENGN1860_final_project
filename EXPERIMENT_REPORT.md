@@ -293,6 +293,31 @@ u diagnosis in `results/pipe_u_diagnosis/summary.json`. Jobs 10422217–10422218
 
 Findings to date: [notes/FINDINGS.md](notes/FINDINGS.md).
 
+### Cylinder point-budget ladder (done 2026-12-11)
+
+`pinn_cylinder_n{200,2000,6000}`: identical to `pinn_cylinder` except the point counts (PDE and
+boundary points scaled together, ratio 20:1; same ring fraction, same resampling every 1,000 steps,
+same 10,000-point validation set). Comparison: [plots/cylinder_ladder/cylinder_ladder.png](plots/cylinder_ladder/cylinder_ladder.png),
+`results/cylinder_ladder/summary.json`. One run each; the 200 and 6,000 runs were on an RTX A6000
+(gpu-debug), the others on an L40S.
+
+| PDE points | per boundary | $u$ | $v$ | $p$ | $C_d$ (COMSOL 3.59) | $L_r/D$ (1.08) | best-val step | wall |
+|---|---|---|---|---|---|---|---|---|
+| 20,000 | 1,000 | 0.13 % | 0.43 % | 0.28 % | 3.61 | 1.10 | 35,000 | 9 min |
+| 6,000 | 300 | **0.14 %** | **0.36 %** | **0.26 %** | 3.62 | 1.11 | 35,000 | 18 min (A6000) |
+| 2,000 | 100 | 38 % | 80 % | 105 % | 0.07 | 0.88 | 500 | 9 min |
+| 200 | 10 | 50 % | 88 % | 106 % | 0.04 | — | 8,500 | 17 min (A6000) |
+
+- **A sharp cliff between 2,000 and 6,000 points.** 6,000 is as good as 20,000; 2,000 collapses to a
+  near-zero flow ($C_d$ 0.07, flat pressure).
+- **The failure is collocation overfitting, and the held-out validation set catches it.** The
+  2,000-point run's best validation loss is at step 500 and never improves afterwards; the
+  200-point run reaches a training PDE residual of 2e-6 (below the baseline's) while its validation
+  loss is 16.6. A training loss near zero says nothing on its own.
+- With resampling every 1,000 steps the small-budget runs still see many distinct points over
+  training (6,000 for the 200-point run), so the limit is points per step, i.e. how well one
+  draw constrains the network between redraws.
+
 ## Qualitative predictions
 
 - cylinder: [fields_full](plots/pinn_cylinder/fields_full.png), [fields_zoom](plots/pinn_cylinder/fields_zoom.png), [diagnostics](plots/pinn_cylinder/diagnostics.png)
