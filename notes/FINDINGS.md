@@ -1,4 +1,4 @@
-# Findings so far (2026-12-10)
+# Findings so far (2026-12-10, after round 7)
 
 PINNs trained on the Navier–Stokes equations and boundary conditions only, graded against
 Savanah Herrera's COMSOL solutions. All errors are relative $L^2$ errors over the COMSOL mesh
@@ -81,11 +81,14 @@ no slip), the pipe analogue of the cavity's lid corners.
 
 - **More collocation points there do not help** (round 6: a quarter of the points within ~1.5 D of
   the inlet; $u$ unchanged, $w$ and $p$ slightly worse).
-- **Likely cause: the hard-wall ansatz.** The correction in $\psi$ carries the factor
-  $(R-r)^2(R+r)^2$, about 3e-3 at the worst node, while the boundary layer there is thinner
-  (~0.02). The factor suppresses the correction over a layer several boundary-layer thicknesses
-  deep. A wall factor that decays over ~0.03 instead, with the same two zeros at the wall, is
-  being tested (`pinn_pipe_psi_sharp`, `pinn_pipe150_sharp_Re200`).
+- **A sharper wall factor does not help either** (round 7). The correction in $\psi$ carries the
+  factor $(R-r)^2(R+r)^2$, about 3e-3 at the worst node, so we suspected it damps the correction
+  over a layer thicker than the boundary layer (~0.02). Replacing it by a factor that decays over
+  0.03 (same zeros at the wall) made every metric worse: 30 D $w$ 0.67 % → 1.8 %, $p$ 0.37 % →
+  1.8 %; 150 D $w$ 1.8 % → 6.8 %, $p$ 0.6 % → 3.4 %, and the corner inflow went to zero. The sharp
+  factor makes the ansatz stiff near the wall and harder to train.
+- **Conclusion:** the corner error is a limitation of a smooth network at a singular corner with
+  this training budget, not of the sampling or the wall factor. It is reported as such.
 
 ## 7. What the diagnostics taught us
 
@@ -96,8 +99,8 @@ error and a spatial split tell the real story.
 
 ## Open items
 
-- Radial velocity at the inlet corner (see 6); entrance lengths scatter at Re ≥ 1200 (84 D vs 67 D
-  at Re = 1200), probably for the same reason.
+- Radial velocity at the inlet corner (see 6; two fixes tried, neither helped); entrance lengths
+  scatter at Re ≥ 1200 (84 D vs 67 D at Re = 1200), probably for the same reason.
 - One seed per case; no error bars yet.
 - L-BFGS made no progress on any pipe run.
 - Not started: reconstruction from sparse measurements, noise, self-adaptive weights, inferring an

@@ -3,7 +3,7 @@
 ## Status
 
 `running` — the cylinder works (round 1). The pipe at Re = 200, 30 D works after rounds 2–3 (streamfunction with exact wall + flow rate, $\lambda_\text{BC}=1$: $w$ 0.67 %, $p$ 0.37 %).
-The 150 D Re sweep works after round 5 (pressure/momentum scaling): $w$ 1.6–1.9 %, $p$ 0.4–1.2 % at Re = 200–1600; the radial $u$ near the inlet corner is the open item (round 6: more collocation there does not help; the hard-wall ansatz is the likely limit).
+The 150 D Re sweep works after round 5 (pressure/momentum scaling): $w$ 1.6–1.9 %, $p$ 0.4–1.2 % at Re = 200–1600; the radial $u$ near the inlet corner is the open item (rounds 6–7: neither more collocation there nor a short-decay wall factor helps; treated as a known limitation).
 Presentation deck: [slides/ENGN1860_final_slides.pptx](slides/ENGN1860_final_slides.pptx) (built by `scripts/make_slides.py`).
 Repository overview: [README.md](README.md).
 
@@ -257,7 +257,7 @@ jobs 10414873–10414877, ~22 min each on one L40S. Relative $L^2$ error over $z
 - **Decision:** round 5 (`pinn_pipe150_scaled_Re*`) stays the reported sweep; round 6 is kept as
   a negative result.
 
-### Round 7 — short-decay wall factor (submitted 2026-12-10, pending)
+### Round 7 — short-decay wall factor (done 2026-12-10): worse on every metric
 
 Test of the round-6 hypothesis. `model.wall_decay: 0.03` replaces the wall factor
 $(R^2-s)^2$ in the `psi_hard` ansatz by $\bigl(1-e^{-(R^2-s)/(2R\,\delta)}\bigr)^2$ with
@@ -267,8 +267,31 @@ $O(1)$ one $\delta$ away from it instead of $\sim10^{-3}$.
 - `pinn_pipe_psi_sharp`: 30 D, Re = 200, otherwise `pinn_pipe_psi_hard_bc1_nocorner`.
 - `pinn_pipe150_sharp_Re200`: 150 D, Re = 200, otherwise `pinn_pipe150_scaled_Re200`.
 
-Comparisons: `plots/pipe_wall_factor/`, `plots/pipe150_wall_factor/`; u diagnosis for all four runs
-in `results/pipe_u_diagnosis/`. Findings to date: [notes/FINDINGS.md](notes/FINDINGS.md).
+Comparisons: [plots/pipe_wall_factor/pipe_wall_factor.png](plots/pipe_wall_factor/pipe_wall_factor.png),
+[plots/pipe150_wall_factor/pipe150_wall_factor.png](plots/pipe150_wall_factor/pipe150_wall_factor.png);
+u diagnosis in `results/pipe_u_diagnosis/summary.json`. Jobs 10422217–10422218, 20–22 min on one L40S.
+
+| Run | wall factor | $u$ | $w$ | $p$ | $dp/dz$ (exact −0.16) | $L_e$ (COMSOL 11.4) |
+|---|---|---|---|---|---|---|
+| 30 D, `pinn_pipe_psi_hard_bc1_nocorner` | $(R^2-s)^2$ | 20 % | **0.67 %** | **0.37 %** | −0.1604 | 9.1 |
+| 30 D, `pinn_pipe_psi_sharp` | $\delta = 0.03$ | 37 % | 1.78 % | 1.82 % | −0.1556 | 11.0 |
+| 150 D, `pinn_pipe150_scaled_Re200` | $(R^2-s)^2$ | 66 % | **1.77 %** | **0.60 %** | −0.1605 | 13.0 |
+| 150 D, `pinn_pipe150_sharp_Re200` | $\delta = 0.03$ | 99 % | 6.81 % | 3.38 % | −0.1532 | 102 |
+
+- **The hypothesis is not supported.** Freeing the near-wall correction did not recover the corner
+  inflow: at the worst node the PINN went from −0.084 to −0.032 (30 D) and from −0.028 to 0.000
+  (150 D) against COMSOL −0.224 / −0.168. Everything else degraded too, most at 150 D, where the
+  entrance length came out at 102 D.
+- Likely reason: the sharp factor makes the ansatz stiff in a layer of width $\delta$ (large
+  $s$-derivatives of $F$ enter $w = 2(\phi + s\phi_s)$ and the viscous terms), which is harder to
+  train with the same optimiser budget; the smooth polynomial factor is the better-conditioned
+  choice even though it damps the corner.
+- **Conclusion for the corner error:** neither sampling density (round 6) nor the wall factor
+  (round 7) is the lever. What remains is the singularity itself — a smooth tanh network cannot
+  represent the corner inflow with this budget — together with the optimiser (L-BFGS stalls on the
+  pipe). Treated as a known limitation; rounds 3 and 5 stay the reported pipe results.
+
+Findings to date: [notes/FINDINGS.md](notes/FINDINGS.md).
 
 ## Qualitative predictions
 

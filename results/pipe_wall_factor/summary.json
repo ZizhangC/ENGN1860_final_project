@@ -1,0 +1,40 @@
+{
+  "pinn_pipe_psi_hard_bc1_nocorner": {
+    "Re": 200,
+    "n_params": 21122,
+    "train_time_s": 1257.2,
+    "best_val_step": 26500,
+    "best_val_loss": 0.002373103372519836,
+    "rel_l2_u_core": 0.19850233664300043,
+    "rel_l2_w_core": 0.006677370210597459,
+    "rel_l2_p_core": 0.003653595360778202,
+    "val_pde": 0.0002548048214521259,
+    "val_bc": 0.00211829855106771,
+    "val_div_rms": 2.0930845323618996e-07,
+    "dpdz_pinn": -0.16044629480267872,
+    "dpdz_exact": -0.16,
+    "entrance_length_pinn": 9.1,
+    "entrance_length_ref": 11.408385958625194,
+    "flow_rate_ratio_min_pinn": 0.9998405054092406,
+    "flow_rate_ratio_outlet_pinn": 0.9999751436799766
+  },
+  "pinn_pipe_psi_sharp": {
+    "Re": 200,
+    "n_params": 21122,
+    "train_time_s": 1318.3,
+    "best_val_step": 35000,
+    "best_val_loss": 0.016601878684014082,
+    "rel_l2_u_core": 0.37462849102403845,
+    "rel_l2_w_core": 0.01776748499818532,
+    "rel_l2_p_core": 0.01817176551223791,
+    "val_pde": 0.004784300457686186,
+    "val_bc": 0.011817578226327896,
+    "val_div_rms": 8.55463895277353e-08,
+    "dpdz_pinn": -0.15559223323934587,
+    "dpdz_exact": -0.16,
+    "entrance_length_pinn": 11.02,
+    "entrance_length_ref": 11.408385958625194,
+    "flow_rate_ratio_min_pinn": 0.9999098703980446,
+    "flow_rate_ratio_outlet_pinn": 0.9999741853058337
+  }
+}
